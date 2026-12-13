@@ -1,0 +1,37 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    env:
+      OPENAI_API_KEY: test-key   # tests mock the LLM; a dummy value is enough
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - run: pytest -v
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build image
+        run: docker build -t music-support .
+      - name: Smoke test container
+        run: |
+          docker run -d --name app -p 7860:7860 -e OPENAI_API_KEY=dummy music-support
+          for i in $(seq 1 30); do
+            if curl -sf http://localhost:7860 > /dev/null; then
+              echo "App is up"; exit 0
+            fi
+            sleep 2
+          done
+          docker logs app
+          exit 1
