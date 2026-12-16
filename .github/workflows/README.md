@@ -87,12 +87,43 @@ See `.env.example`. Model, temperature, base URL, host and port come from enviro
 ## Sample usage
 
 Run python app.py and open http://127.0.0.1:7860.
-**You:** Show me my invoices
-**Bot:** I couldn't verify your account yet. Please give me your Customer ID, email, or phone number.
+**You:** Hi, I’d like to see my invoices.
+**Bot:** I couldn't verify your account yet. To continue, please give me one of: your Customer ID, the email address on your account, or your phone number.
 **You:** My customer ID is 5
-**Bot:** (the real invoice answer)
+**Bot:** Here are your invoices:
 
-## Limitations
-
-- Memory and conversation state are held in memory and are lost on restart. A production version would use a persistent backend such as PostgreSQL.
-- The Chinook SQL script is downloaded on first run and cached in `.cache/`.
+Invoice ID: 361
+Invoice Date: 2025-05-06
+Billing City: Prague
+Billing Country: Czech Republic
+Total: $8.91
+Invoice ID: 306
+Invoice Date: 2024-09-05
+Billing City: Prague
+Billing Country: Czech Republic
+Total: $16.86
+Invoice ID: 295
+Invoice Date: 2024-07-26
+Billing City: Prague
+Billing Country: Czech Republic
+Total: $1.98
+Invoice ID: 174
+Invoice Date: 2023-02-02
+Billing City: Prague
+Billing Country: Czech Republic
+Total: $0.99
+Invoice ID: 122
+Invoice Date: 2022-06-14
+Billing City: Prague
+Billing Country: Czech Republic
+Total: $5.94
+Invoice ID: 100
+Invoice Date: 2022-03-12
+Billing City: Prague
+Billing Country: Czech Republic
+Total: $3.96
+Invoice ID: 77
+Invoice Date: 2021-12-08
+Billing City: Prague
+Billing Country: Czech Republic
+Total: $1.98
