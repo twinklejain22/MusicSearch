@@ -93,6 +93,10 @@ def test_title_not_found():
     r = j(search_songs_by_title, title="zzzNoSuchSongzzz")
     assert "No songs found" in r["message"]
 
+def test_title_reports_total_when_truncated():
+    r = j(search_songs_by_title, title="the")
+    assert r["shown"] == 10 and r["total_matches"] > 10
+
 
 # ---------- track details ----------
 
