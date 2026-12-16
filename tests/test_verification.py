@@ -90,3 +90,22 @@ def test_interrupt_and_resume_flow():
         result = graph.invoke(Command(resume="my id is 5"), cfg)
     assert result["customer_id"] == "5"
     assert graph.get_state(cfg).next == ()
+
+def test_lookup_phone_without_country_code():
+    assert lookup_customer("(12) 3923-5555") == 1      # stored as +55 (12) 3923-5555
+    assert lookup_customer("514 721-4711") == 3        # stored as +1 (514) 721-4711
+
+def test_lookup_phone_with_trunk_zero_and_no_country_code():
+    assert lookup_customer("0711 2842222") == 2        # stored as +49 0711 2842222
+
+def test_lookup_phone_too_short_is_rejected():
+    assert lookup_customer("5555") is None
+    assert lookup_customer("2842222") is None          # 7 digits, below the minimum
+
+def test_lookup_phone_ambiguous_suffix_is_rejected():
+    two_customers = json.dumps([
+        {"CustomerId": 1, "Phone": "+1 555 123 4567"},
+        {"CustomerId": 2, "Phone": "+44 555 123 4567"},
+    ])
+    with patch("src.agents.verification.run_query_safe", return_value=two_customers):
+        assert lookup_customer("5551234567") is None

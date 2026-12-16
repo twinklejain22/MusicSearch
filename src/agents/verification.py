@@ -24,6 +24,27 @@ EXTRACT_PROMPT = (
 )
 
 
+MIN_PHONE_DIGITS = 8  # shortest typed number allowed to match without a country code
+
+
+def _phone_lookup(ident: str) -> int | None:
+    target = normalize_phone(ident).lstrip("+")
+    if not target:
+        return None
+    rows = json.loads(run_query_safe(
+        "SELECT CustomerId, Phone FROM Customer WHERE Phone IS NOT NULL"))
+    stored = [(r["CustomerId"], normalize_phone(r["Phone"]).lstrip("+")) for r in rows]
+
+    exact = [cid for cid, p in stored if p == target]
+    if exact:
+        return exact[0]
+    if len(target) >= MIN_PHONE_DIGITS:  # typed without country code
+        partial = [cid for cid, p in stored if p.endswith(target)]
+        if len(partial) == 1:  # ambiguous matches are rejected
+            return partial[0]
+    return None
+
+
 def lookup_customer(identifier: str) -> int | None:
     """Return the CustomerId for an ID, email, or phone number. None if not found."""
     ident = (identifier or "").strip()
@@ -34,21 +55,15 @@ def lookup_customer(identifier: str) -> int | None:
         rows = json.loads(run_query_safe(
             "SELECT CustomerId FROM Customer WHERE CustomerId = :cid",
             {"cid": int(ident)}))
-    elif "@" in ident:
+        return rows[0]["CustomerId"] if rows else None
+
+    if "@" in ident:
         rows = json.loads(run_query_safe(
             "SELECT CustomerId FROM Customer WHERE LOWER(Email) = LOWER(:e)",
             {"e": ident}))
-    else:
-        target = normalize_phone(ident).lstrip("+")
-        if not target:
-            return None
-        all_rows = json.loads(run_query_safe(
-            "SELECT CustomerId, Phone FROM Customer WHERE Phone IS NOT NULL"))
-        rows = [r for r in all_rows
-                if normalize_phone(r["Phone"]).lstrip("+") == target]
+        return rows[0]["CustomerId"] if rows else None
 
-    return rows[0]["CustomerId"] if rows else None
-
+    return _phone_lookup(ident)
 
 def _last_human_text(messages) -> str:
     for m in reversed(messages):
