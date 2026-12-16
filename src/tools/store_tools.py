@@ -127,9 +127,14 @@ def get_songs_by_genre(genre: str) -> str:
 
 @tool
 def search_songs_by_title(title: str) -> str:
-    """Search songs by title (partial match). Returns up to 10 results."""
+    """Search songs by title (partial match). Returns the total number of
+    matches and up to 10 of them."""
     if not str(title).strip():
         return _err("Please provide a song title.")
+    p = {"p": _like(title)}
+    total = _rows("SELECT COUNT(*) AS n FROM Track WHERE Name LIKE :p", p)[0]["n"]
+    if total == 0:
+        return _msg(f"No songs found with title: {title}")
     rows = _rows(
         """SELECT Track.TrackId, Track.Name AS Track, Album.Title AS Album,
                   Artist.Name AS Artist
@@ -139,11 +144,9 @@ def search_songs_by_title(title: str) -> str:
            WHERE Track.Name LIKE :p
            ORDER BY Track.TrackId
            LIMIT 10""",
-        {"p": _like(title)},
+        p,
     )
-    if not rows:
-        return _msg(f"No songs found with title: {title}")
-    return json.dumps({"shown": len(rows), "tracks": rows})
+    return json.dumps({"total_matches": total, "shown": len(rows), "tracks": rows})
 
 
 @tool
